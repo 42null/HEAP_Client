@@ -268,7 +268,7 @@ class _EditScreenState extends State<EditScreen> {
                     children: [
                       TextButton(
                         onPressed: () {
-                          Navigator.pop(context);
+                          DefaultTabController.of(context).animateTo(2);
                         },
                         child: const Text('Cancel'),
                       ),
@@ -284,10 +284,11 @@ class _EditScreenState extends State<EditScreen> {
                           if (widget.item != null) {
                             await ItemRepository().deleteItem(widget.item!.id);
                             if (!mounted) return;
-                            Navigator.pop(context);
+                            DefaultTabController.of(context).animateTo(2);
                           }
                         },
                       ),
+
                     ],
                   ),
                   const SizedBox(height: 24),

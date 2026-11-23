@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
+
+import 'package:flutter/material.dart';
 import '../models/base_model.dart';
 import '../models/item.dart';
 import '../data/item_repository.dart';
@@ -20,6 +21,7 @@ class _EditScreenState extends State<EditScreen> {
   late TextEditingController _titleController;
   late TextEditingController _priorityController;
   ProgressStatus _selectedStatus = ProgressStatus.UNSET;
+  ItemType _selectedItemType = ItemType.UNSET;
   final QueueRepository _queueRepository = QueueRepository();
 
   // Map of field identifiers to their respective FocusNodes
@@ -34,8 +36,7 @@ class _EditScreenState extends State<EditScreen> {
     _titleController = TextEditingController(text: widget.item?.title?.value ?? '');
     _priorityController = TextEditingController(text: widget.item?.priority?.toString() ?? '');
     _selectedStatus = widget.item?.progressStatus ?? ProgressStatus.UNSET;
-
-    // We no longer use listeners here as we'll handle updates via onSubmitted and focus change
+    _selectedItemType = widget.item?.itemType ?? ItemType.UNSET;
   }
 
   @override
@@ -45,6 +46,7 @@ class _EditScreenState extends State<EditScreen> {
       _titleController.text = widget.item?.title?.value ?? '';
       _priorityController.text = widget.item?.priority?.toString() ?? '';
       _selectedStatus = widget.item?.progressStatus ?? ProgressStatus.UNSET;
+      _selectedItemType = widget.item?.itemType ?? ItemType.UNSET;
     }
   }
 
@@ -66,6 +68,7 @@ class _EditScreenState extends State<EditScreen> {
         ),
         priority: int.tryParse(_priorityController.text),
         progressStatus: _selectedStatus,
+        itemType: _selectedItemType,
       );
       ItemRepository.repository.updateItem(updatedItem);
 
@@ -81,8 +84,9 @@ class _EditScreenState extends State<EditScreen> {
         title: ItemTitle(value: _titleController.text, editorSource: EditorSource(sourceType: SourceType.USER, name: "Editor")),
         priority: int.tryParse(_priorityController.text),
         progressStatus: _selectedStatus,
+        itemType: _selectedItemType,
       );
-      ItemRepository.repository.updateItem(newItem);
+      ItemRepository.repository.createItem(newItem);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('New item created!')),
@@ -114,22 +118,15 @@ class _EditScreenState extends State<EditScreen> {
     }
   }
 
-  // Unified logic to pass both pending and temp item updates
-  void _onSubmitSave(String fieldIdentifier, String value, {bool pending=false}) {
-
+  void _onSubmitSave(String fieldIdentifier, String value, {bool pending = false}) {
     if (!pending) {
       // Logic for pressing Enter / explicit save
       _handleFieldUpdate(fieldIdentifier, value, pending);
     } else {
       // Logic for losing focus / "auto-save" to temp storage
       print('Saving $fieldIdentifier to temporary storage: $value');
-      // Unfocus the field
       FocusManager.instance.primaryFocus?.unfocus();
       _handleFieldUpdate(fieldIdentifier, value, pending);
-
-
-
-    // TODO: bring in
     }
   }
 
@@ -141,7 +138,6 @@ class _EditScreenState extends State<EditScreen> {
           // The "long box" on the left side to go back
           GestureDetector(
             onTap: () {
-              // Move to ItemListScreen (index 2)
               DefaultTabController.of(context).animateTo(2);
             },
             child: Container(
@@ -168,7 +164,7 @@ class _EditScreenState extends State<EditScreen> {
                       SizedBox(width: EditScreen.labelWidth, child: const Text('Title')),
                       const SizedBox(width: 6),
                       QueueButton(onPressed: () => _handleQueueAction(_titleController.text)),
-                    ]
+                    ],
                   ),
                   Row(
                     children: [
@@ -212,7 +208,7 @@ class _EditScreenState extends State<EditScreen> {
                       SizedBox(width: EditScreen.labelWidth, child: const Text('Priority')),
                       const SizedBox(width: 6),
                       QueueButton(onPressed: () => _handleQueueAction(_priorityController.text)),
-                    ]
+                    ],
                   ),
                   Row(
                     children: [
@@ -257,7 +253,7 @@ class _EditScreenState extends State<EditScreen> {
                       SizedBox(width: EditScreen.labelWidth, child: const Text('Status')),
                       const SizedBox(width: 6),
                       QueueButton(onPressed: () => _handleQueueAction(_selectedStatus.name)),
-                    ]
+                    ],
                   ),
                   Row(
                     children: [
@@ -303,20 +299,72 @@ class _EditScreenState extends State<EditScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      SizedBox(width: EditScreen.labelWidth, child: const Text('Type')),
+                      const SizedBox(width: 6),
+                      QueueButton(onPressed: () => _handleQueueAction(_selectedItemType.name)),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<ItemType>(
+                          value: _selectedItemType,
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedItemType = value!;
+                            });
+                          },
+                          items: ItemType.values.map((type) {
+                            return DropdownMenuItem(
+                              value: type,
+                              child: Text(type.name),
+                            );
+                          }).toList(),
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(),
+                            hintText: 'Select type',
+                            suffixIcon: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.blue[50],
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Icon(Icons.playlist_add_circle, color: Colors.blue, size: 18),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () => _selectedItemType = ItemType.UNSET,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const Spacer(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
                         onPressed: () {
-                          Navigator.pop(context);
+                          DefaultTabController.of(context).animateTo(2);
                         },
                         child: const Text('Cancel'),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: _saveItem,
-                        child: const Text('Save'),
+                        child: Text(widget.item == null ? 'Create' : 'Save'),
                       ),
                       const SizedBox(width: 8),
                       IconButton(
@@ -325,7 +373,7 @@ class _EditScreenState extends State<EditScreen> {
                           if (widget.item != null) {
                             await ItemRepository.repository.deleteItem(widget.item!.id);
                             if (mounted) {
-                              Navigator.pop(context);
+                              DefaultTabController.of(context).animateTo(2);
                             }
                           }
                         },
@@ -341,7 +389,6 @@ class _EditScreenState extends State<EditScreen> {
       ),
     );
   }
-
 }
 
 class QueueButton extends StatefulWidget {
@@ -352,7 +399,6 @@ class QueueButton extends StatefulWidget {
   @override
   State<QueueButton> createState() => _QueueButtonState();
 }
-
 
 class _QueueButtonState extends State<QueueButton> {
   bool _isProcessing = false;
@@ -371,7 +417,6 @@ class _QueueButtonState extends State<QueueButton> {
         _isProcessing = true;
         _progress = 0.0;
         _isPaused = false;
-
       });
       _startTimer();
     } else {
@@ -415,23 +460,23 @@ class _QueueButtonState extends State<QueueButton> {
       ),
       child: _isProcessing
           ? Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _isPaused ? 'Paused' : 'Queued #${2}',
-            style: const TextStyle(fontSize: 10),
-          ),
-          const SizedBox(height: 4),
-          SizedBox(
-            width: 80,
-            child: LinearProgressIndicator(
-              value: _progress,
-              backgroundColor: Colors.grey[300],
-              color: Colors.blue,
-            ),
-          ),
-        ],
-      )
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _isPaused ? 'Paused' : 'Queued #${2}',
+                  style: const TextStyle(fontSize: 10),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: 80,
+                  child: LinearProgressIndicator(
+                    value: _progress,
+                    backgroundColor: Colors.grey[300],
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+            )
           : const Text('Queue'),
     );
   }

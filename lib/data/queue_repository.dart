@@ -31,32 +31,8 @@ class QueueRepository {
       );
       await db.insert('queue_items', newItem.toMap());
     } catch (e) {
-      // Fallback to local DB if API fails
-      final db = await _dbHelper.database;
-      final jobId = Guid.newString();
-
-      // Save the job details separately
-      final newJob = Job(
-        jobId: jobId,
-        itemId: itemId,
-        jobType: jobType,
-        payload: payload,
-        priority: priority,
-      );
-
-      await db.insert('jobs', newJob.toMap());
-
-      // Save the queue item for processing
-      final newItem = QueueItem(
-        queueId: Guid.newString(),
-        itemId: itemId,
-        jobId: jobId,
-        payload: payload, // Still keeping it here so the UI tracker works easily
-        priority: priority,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-      );
-
-      await db.insert('queue_items', newItem.toMap());
+      // Fallback to local DB if API fails - REMOVED AS PER REQUEST
+      print('Error enqueuing item: $e');
     }
   }
 

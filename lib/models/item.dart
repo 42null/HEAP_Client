@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'base_model.dart';
 
+enum ItemType {
+  PROJECT,
+  SUBTASK,
+  UNSET
+}
+
 enum ProgressStatus implements Comparable<ProgressStatus> {
   UNSET(order: 0, hexColor: '#D3D3D3'),
   BACKLOG(order: 1, hexColor: '#808080'),
@@ -38,6 +44,9 @@ class Item {
   int? priority;
   ProgressStatus progressStatus;
   ItemTitle? title;
+  ItemType itemType;
+  int uncommitedItemId = -1;
+  int? version;
 
   Item({
     required this.id,
@@ -45,6 +54,7 @@ class Item {
     this.title,
     this.priority,
     required this.progressStatus,
+    this.itemType = ItemType.UNSET,
   });
 
   void setUncommited({

@@ -25,6 +25,7 @@ class ItemRepository extends ChangeNotifier {
           title: ItemTitle(value: map['title'] as String, editorSource: EditorSource(sourceType: SourceType.USER, name: "API")),
           priority: (map['priority'] as num?)?.toInt() ?? 0,
           progressStatus: _mapProgressStatus(map['progressStatus'] as String?),
+          itemType: _parseItemType(map['itemType'] as String?),
         ));
       }
       notifyListeners();
@@ -44,6 +45,14 @@ class ItemRepository extends ChangeNotifier {
     }
   }
 
+  ItemType _parseItemType(String? type) {
+    try {
+      return ItemType.values.byName(type?.toUpperCase() ?? 'UNSET');
+    } catch (_) {
+      return ItemType.UNSET;
+    }
+  }
+
   Future<void> fetchItemById(int id) async {
     try {
       final map = await ApiService().getItemById(id);
@@ -52,6 +61,7 @@ class ItemRepository extends ChangeNotifier {
         title: ItemTitle(value: map['title'] as String, editorSource: EditorSource(sourceType: SourceType.USER, name: "API")),
         priority: (map['priority'] as num?)?.toInt() ?? 0,
         progressStatus: _mapProgressStatus(map['progressStatus'] as String?),
+        itemType: _parseItemType(map['itemType'] as String?),
       );
       
       int index = _items.indexWhere((item) => item.id == id);
@@ -74,9 +84,21 @@ class ItemRepository extends ChangeNotifier {
     }
   }
 
-  void createItem(Item newItem) {
-    _items.add(newItem);
-    notifyListeners();
+  Future<void> createItem(Item newItem) async {
+    final Map<String, dynamic> data = {
+      'title': newItem.title?.value,
+      'priority': newItem.priority,
+      'progressStatus': newItem.progressStatus.name,
+      'itemType': newItem.itemType.name,
+    };
+
+    try {
+      await ApiService().postItem(data);
+      _items.add(newItem);
+      notifyListeners();
+    } catch (e) {
+      print("Error creating item on server: $e");
+    }
   }
 
   void updateItem(Item newItem) {
@@ -92,6 +114,7 @@ class ItemRepository extends ChangeNotifier {
       'title': newItem.title?.value,
       'priority': newItem.priority,
       'progressStatus': newItem.progressStatus.name,
+      'itemType': newItem.itemType.name,
     };
     ApiService().updateItem(newItem.id, data).catchError((e) {
       print("Error updating item on server: $e");
@@ -134,8 +157,7 @@ class ItemRepository extends ChangeNotifier {
       } else if (fieldIdentifier == 'priority') {
         data['priority'] = item.priority;
       }
-      // For status, it's not currently handled in updateFieldLive, but could be.
-      
+
       if (data.isNotEmpty) {
         ApiService().updateItem(id, data).then((_) {
           dev.log('Successfully updated item $id on server');

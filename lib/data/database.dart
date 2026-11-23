@@ -35,17 +35,6 @@ class DatabaseHelper {
             errorMessage TEXT
           )
         ''');
-
-        // Create jobs table
-        await db.execute('''
-          CREATE TABLE jobs (
-            jobId TEXT PRIMARY KEY,
-            itemId INTEGER,
-            jobType INTEGER,
-            payload TEXT,
-            priority INTEGER
-          )
-        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 3) {
@@ -62,17 +51,6 @@ class DatabaseHelper {
               createdAt INTEGER,
               retryCount INTEGER,
               errorMessage TEXT
-            )
-          ''');
-
-          // Create jobs table if it doesn't exist
-          await db.execute('''
-            CREATE TABLE IF NOT EXISTS jobs (
-              jobId TEXT PRIMARY KEY,
-              itemId INTEGER,
-              jobType INTEGER,
-              payload TEXT,
-              priority INTEGER
             )
           ''');
         }
