@@ -15,9 +15,9 @@ class ItemRepository extends ChangeNotifier {
 
   List<Item> get items => List.unmodifiable(_items);
 
-  Future<void> fetchItems() async {
+  Future<void> fetchItems({int? projectId}) async {
     try {
-      final List<Map<String, dynamic>> maps = await ApiService().getItems();
+      final List<Map<String, dynamic>> maps = await ApiService().getItems(projectId: projectId);
       _items.clear();
       for (var map in maps) {
         _items.add(Item(
@@ -26,6 +26,7 @@ class ItemRepository extends ChangeNotifier {
           priority: (map['priority'] as num?)?.toInt() ?? 0,
           progressStatus: _mapProgressStatus(map['progressStatus'] as String?),
           itemType: _parseItemType(map['itemType'] as String?),
+          projectId: (map['projectId'] as num?)?.toInt(),
         ));
       }
       notifyListeners();

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import '../../data/item_repository.dart';
 import '../item_list_screen.dart';
 import '../edit_screen.dart';
+import '../project_list_screen.dart';
 
 // Data models
 import '../../models/item.dart';
+import '../../models/project.dart';
 
 class MainTabsSection extends StatefulWidget {
   const MainTabsSection({super.key});
@@ -17,6 +19,7 @@ class MainTabsSection extends StatefulWidget {
 
 class _MainTabsSectionState extends State<MainTabsSection> {
   Item? _selectedItem;
+  int? _selectedProjectId;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +47,7 @@ class _MainTabsSectionState extends State<MainTabsSection> {
           const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.trending_up), text: 'For You'),
-              Tab(icon: Icon(Icons.dashboard), text: 'Projects'),
+              Tab(icon: Icon(Icons.folder), text: 'Projects'),
               Tab(icon: Icon(Icons.list), text: 'Items'),
               Tab(icon: Icon(Icons.edit), text: 'Edit'),
             ],
@@ -55,10 +58,23 @@ class _MainTabsSectionState extends State<MainTabsSection> {
             child: TabBarView(
               children: [
                 const Center(child: Text('For You')),
-                const Center(child: Text('Projects')),
+                Builder(
+                  builder: (BuildContext context) {
+                    return ProjectListScreen(
+                      onProjectSelected: (project) {
+                        setState(() {
+                          _selectedProjectId = project.id;
+                        });
+                        // Navigate to the Items tab
+                        DefaultTabController.of(context).animateTo(2);
+                      },
+                    );
+                  },
+                ),
                 Builder(
                   builder: (BuildContext context) {
                     return ItemListScreen(
+                      projectId: _selectedProjectId,
                       onItemSelected: (item) {
                         setState(() {
                           _selectedItem = item;

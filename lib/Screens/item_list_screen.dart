@@ -6,10 +6,12 @@ import '../models/item.dart';
 
 class ItemListScreen extends StatefulWidget {
   final Function(Item) onItemSelected;
+  final int? projectId;
 
   const ItemListScreen({
     super.key,
     required this.onItemSelected,
+    this.projectId,
   });
 
   @override
@@ -21,7 +23,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
   void initState() {
     super.initState();
     // Fetch items from the repository, which is wired to the ApiService
-    ItemRepository.repository.fetchItems();
+    ItemRepository.repository.fetchItems(projectId: widget.projectId);
   }
 
   @override
@@ -39,10 +41,17 @@ class _ItemListScreenState extends State<ItemListScreen> {
                 children: [
                   Icon(Icons.nineteen_mp, size: 64, color: Colors.grey),
                   const SizedBox(height: 16),
-                  const Text('No items found in the database.'),
+                  Text(
+                    widget.projectId == null
+                      ? 'No items found in the database.'
+                      : 'No items found for this project.',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                    'Ensure your credentials are correct and the API is reachable.',
+                    widget.projectId == null
+                      ? 'Ensure your credentials are correct and the API is reachable.'
+                      : 'This project does not have any items yet.',
                     style: TextStyle(color: Colors.grey.shade600),
                   ),
                 ],
@@ -53,7 +62,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Database Items'),
+            title: Text(widget.projectId == null ? 'Database Items' : 'Project Items'),
             elevation: 0,
           ),
           body: ListView.builder(
@@ -94,26 +103,26 @@ class _ItemListScreenState extends State<ItemListScreen> {
                     ],
                   ),
                   trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'P${item.priority ?? '-'}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () async {
-                        await ItemRepository.repository.deleteItem(item.id);
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Item deleted successfully')),
-                          );
-                        }
-                      },
-                    ),
-                  ],
-                ),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'P${item.priority ?? '-'}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () async {
+                          await ItemRepository.repository.deleteItem(item.id);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Item deleted successfully')),
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

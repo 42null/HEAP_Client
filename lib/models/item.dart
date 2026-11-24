@@ -45,6 +45,7 @@ class Item {
   ProgressStatus progressStatus;
   ItemTitle? title;
   ItemType itemType;
+  int? projectId;
   int uncommitedItemId = -1;
   int? version;
 
@@ -55,6 +56,7 @@ class Item {
     this.priority,
     required this.progressStatus,
     this.itemType = ItemType.UNSET,
+    this.projectId,
   });
 
   void setUncommited({
@@ -62,6 +64,7 @@ class Item {
     String? titleText,
     int? priority,
     ProgressStatus? progressStatus,
+    int? projectId,
   }) {
     // return Item(
       // uncommittedEdit: uncommittedEdit ?? this.uncommittedEdit,
@@ -69,6 +72,7 @@ class Item {
       this.title = title ?? this.title;
       this.priority = priority ?? this.priority;
       this.progressStatus = progressStatus ?? this.progressStatus;
+      this.projectId = projectId ?? this.projectId;
     // );
   }
 
@@ -77,13 +81,16 @@ class Item {
     bool? title,
     bool? priority,
     bool? progressStatus,
+    bool? projectId,
   }) {
     if(id != null && id){ this.id = this.uncommittedEdit!.id; }
     if(title != null && title){ this.title = this.uncommittedEdit?.title; }
     if(priority != null && priority){ this.priority = this.uncommittedEdit?.priority; }
     if(progressStatus != null && progressStatus){ this.progressStatus = this.uncommittedEdit!.progressStatus; }
+    if(projectId != null && projectId){ this.projectId = this.uncommittedEdit?.projectId; }
   }
 
   ItemTitle get titleText => title ?? new ItemTitle(value: "(Unset)", editorSource: EditorSource(sourceType: SourceType.PLATFORM, name: "Item.dart default"));
   Color get statusColor => progressStatus.color;
+
 }

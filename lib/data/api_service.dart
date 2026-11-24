@@ -145,9 +145,12 @@ class ApiService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getItems() async {
+  Future<List<Map<String, dynamic>>> getItems({int? projectId}) async {
     final baseUrl = _getValidBaseUrl();
-    final url = '$baseUrl/items';
+    var url = '$baseUrl/items';
+    if (projectId != null) {
+      url = '$url?projectId=$projectId';
+    }
 
     dev.log('Fetching items from: $url');
     final response = await http.get(Uri.parse(url), headers: _headers);
@@ -159,6 +162,23 @@ class ApiService {
 
     final List<dynamic> decoded = jsonDecode(response.body);
     dev.log('Items received count: ${decoded.length}');
+    return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> getProjects() async {
+    final baseUrl = _getValidBaseUrl();
+    final url = '$baseUrl/projects';
+
+    dev.log('Fetching projects from: $url');
+    final response = await http.get(Uri.parse(url), headers: _headers);
+
+    if (response.statusCode != 200) {
+      dev.log('Failed to fetch projects: ${response.statusCode} - ${response.body}');
+      throw Exception('Failed to fetch projects: ${response.body}');
+    }
+
+    final List<dynamic> decoded = jsonDecode(response.body);
+    dev.log('Projects received count: ${decoded.length}');
     return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
   }
 }
