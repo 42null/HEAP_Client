@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../data/project_repository.dart';
-import '../models/project.dart';
+import '../models/item.dart';
 import 'item_list_screen.dart';
 
 class ProjectListScreen extends StatefulWidget {
-  final Function(Project) onProjectSelected;
+  final Function(Item) onProjectSelected;
 
   const ProjectListScreen({
     super.key,
@@ -63,12 +63,12 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                   width: 12,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: project.color ?? Colors.blue,
+                    color: Colors.blue,
                     shape: BoxShape.circle,
                   ),
                 ),
                 title: Text(
-                  project.name,
+                  project.titleText.value,
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 onTap: () {

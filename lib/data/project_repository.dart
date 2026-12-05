@@ -1,7 +1,7 @@
 import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import '../models/base_model.dart';
-import '../models/project.dart';
+import '../models/item.dart';
 import '../data/api_service.dart';
 
 class ProjectRepository extends ChangeNotifier {
@@ -11,19 +11,24 @@ class ProjectRepository extends ChangeNotifier {
 
   static final ProjectRepository repository = ProjectRepository();
 
-  final List<Project> _projects = [];
+  final List<Item> _projects = [];
 
-  List<Project> get projects => List.unmodifiable(_projects);
+  List<Item> get projects => List.unmodifiable(_projects);
 
   Future<void> fetchProjects() async {
     try {
       final List<Map<String, dynamic>> maps = await ApiService().getProjects();
       _projects.clear();
       for (var map in maps) {
-        _projects.add(Project(
+        _projects.add(Item(
           id: (map['id'] as num).toInt(),
-          name: (map['title'] as String?) ?? (map['name'] as String?) ?? 'Unnamed Project',
-          color: map['color'] != null ? Color(int.parse((map['color'] as String).replaceFirst('#', '0xFF'))) : null,
+          title: ItemTitle(
+            value: (map['title'] as String?) ?? (map['name'] as String?) ?? 'Unnamed Project',
+            editorSource: EditorSource(sourceType: SourceType.API, name: "API"),
+          ),
+          priority: 0,
+          progressStatus: ProgressStatus.UNSET,
+          itemType: ItemType.PROJECT,
         ));
       }
       notifyListeners();
@@ -32,8 +37,8 @@ class ProjectRepository extends ChangeNotifier {
     }
   }
 
-  void addProject(Project project) {
-    _projects.add(project);
+  void addProject(Item item) {
+    _projects.add(item);
     notifyListeners();
   }
 

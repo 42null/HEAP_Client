@@ -46,6 +46,7 @@ class Item {
   ItemTitle? title;
   ItemType itemType;
   int? projectId;
+  int? parentId;
   int uncommitedItemId = -1;
   int? version;
 
@@ -57,6 +58,7 @@ class Item {
     required this.progressStatus,
     this.itemType = ItemType.UNSET,
     this.projectId,
+    this.parentId,
   });
 
   void setUncommited({
@@ -65,6 +67,7 @@ class Item {
     int? priority,
     ProgressStatus? progressStatus,
     int? projectId,
+    int? parentId,
   }) {
     // return Item(
       // uncommittedEdit: uncommittedEdit ?? this.uncommittedEdit,
@@ -73,6 +76,7 @@ class Item {
       this.priority = priority ?? this.priority;
       this.progressStatus = progressStatus ?? this.progressStatus;
       this.projectId = projectId ?? this.projectId;
+      this.parentId = parentId ?? this.parentId;
     // );
   }
 
@@ -82,12 +86,14 @@ class Item {
     bool? priority,
     bool? progressStatus,
     bool? projectId,
+    bool? parentId,
   }) {
     if(id != null && id){ this.id = this.uncommittedEdit!.id; }
     if(title != null && title){ this.title = this.uncommittedEdit?.title; }
     if(priority != null && priority){ this.priority = this.uncommittedEdit?.priority; }
     if(progressStatus != null && progressStatus){ this.progressStatus = this.uncommittedEdit!.progressStatus; }
     if(projectId != null && projectId){ this.projectId = this.uncommittedEdit?.projectId; }
+    if(parentId != null && parentId){ this.parentId = this.uncommittedEdit?.parentId; }
   }
 
   ItemTitle get titleText => title ?? new ItemTitle(value: "(Unset)", editorSource: EditorSource(sourceType: SourceType.PLATFORM, name: "Item.dart default"));

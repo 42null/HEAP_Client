@@ -8,7 +8,6 @@ import '../project_list_screen.dart';
 
 // Data models
 import '../../models/item.dart';
-import '../../models/project.dart';
 
 class MainTabsSection extends StatefulWidget {
   const MainTabsSection({super.key});
@@ -63,7 +62,10 @@ class _MainTabsSectionState extends State<MainTabsSection> {
                     return ProjectListScreen(
                       onProjectSelected: (project) {
                         setState(() {
-                          _selectedProjectId = project.id;
+                          _selectedProjectId = project?.id;
+                          if(_selectedItem != null){
+                            _selectedItem!.projectId = _selectedProjectId;
+                          }
                         });
                         // Navigate to the Items tab
                         DefaultTabController.of(context).animateTo(2);

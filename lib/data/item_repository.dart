@@ -27,11 +27,12 @@ class ItemRepository extends ChangeNotifier {
           progressStatus: _mapProgressStatus(map['progressStatus'] as String?),
           itemType: _parseItemType(map['itemType'] as String?),
           projectId: (map['projectId'] as num?)?.toInt(),
+          parentId: (map['parentId'] as num?)?.toInt(),
         ));
       }
       notifyListeners();
     } catch (e) {
-      print("Error fetching items: $e");
+      dev.log("Error fetching items: $e");
     }
   }
 
@@ -91,6 +92,7 @@ class ItemRepository extends ChangeNotifier {
       'priority': newItem.priority,
       'progressStatus': newItem.progressStatus.name,
       'itemType': newItem.itemType.name,
+      'parentId': newItem.parentId,
     };
 
     try {
@@ -116,6 +118,7 @@ class ItemRepository extends ChangeNotifier {
       'priority': newItem.priority,
       'progressStatus': newItem.progressStatus.name,
       'itemType': newItem.itemType.name,
+      'parentId': newItem.parentId,
     };
     ApiService().updateItem(newItem.id, data).catchError((e) {
       print("Error updating item on server: $e");
@@ -147,6 +150,9 @@ class ItemRepository extends ChangeNotifier {
         case 'priority':
           item.priority = int.tryParse(newValue);
           break;
+        case 'parentId':
+          item.parentId = int.tryParse(newValue);
+          break;
         default:
           break;
       }
@@ -157,6 +163,8 @@ class ItemRepository extends ChangeNotifier {
         data['title'] = item.title?.value;
       } else if (fieldIdentifier == 'priority') {
         data['priority'] = item.priority;
+      } else if (fieldIdentifier == 'parentId') {
+        data['parentId'] = item.parentId;
       }
 
       if (data.isNotEmpty) {

@@ -5,6 +5,7 @@ import '../models/base_model.dart';
 import '../models/item.dart';
 import '../data/item_repository.dart';
 import '../data/queue_repository.dart';
+import '../data/project_repository.dart';
 
 class EditScreen extends StatefulWidget {
   final Item? item;
@@ -22,6 +23,7 @@ class _EditScreenState extends State<EditScreen> {
   late TextEditingController _priorityController;
   ProgressStatus _selectedStatus = ProgressStatus.UNSET;
   ItemType _selectedItemType = ItemType.UNSET;
+  Item? _selectedParent;
   final QueueRepository _queueRepository = QueueRepository();
 
   // Map of field identifiers to their respective FocusNodes
@@ -157,6 +159,58 @@ class _EditScreenState extends State<EditScreen> {
                   Text(
                     widget.item != null ? 'Edit Item (screen)' : 'New Item (screen)',
                     style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      SizedBox(width: EditScreen.labelWidth, child: const Text('Parent')),
+                      const SizedBox(width: 6),
+                      QueueButton(onPressed: () => _handleQueueAction(_selectedParent?.titleText.value)),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<Item>(
+                          value: _selectedParent,
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedParent = value!;
+                            });
+                          },
+                          items: ProjectRepository.repository.projects.map((parent) {
+                            return DropdownMenuItem(
+                              value: parent,
+                              child: Text(parent.titleText.value),
+                            );
+                          }).toList(),
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(),
+                            hintText: 'Select parent',
+                            suffixIcon: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.blue[50],
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Icon(Icons.playlist_add_circle, color: Colors.blue, size: 18),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () => _selectedParent = null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 24),
                   Row(

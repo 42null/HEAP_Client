@@ -86,7 +86,8 @@ class JobExecutor {
 
   String _getEndpointForType(dynamic type) {
     // Mocked endpoints - replace with real logic later
-    return "https://api.heap.dev/v1/jobs/${type.toString().toLowerCase()}";
+    // TODO: Replace to follow http/https with config
+    return "http://api.heap.dev/v1/jobs/${type.toString().toLowerCase()}";
   }
 
   /// Mock API call to simulate network latency and success/failure.
